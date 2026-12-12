@@ -2,6 +2,7 @@ const asyncAuto = require('async/auto');
 const {returnResult} = require('asyncjs-util');
 const {subscribeToBlocks} = require('goldengate');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const interaction = require('./../interaction');
 
@@ -59,13 +60,17 @@ module.exports = ({from, id, reply, request}, cbk) => {
           if (!currentHeight) {
             currentHeight = height;
 
-            return reply(join([
+            const waiting = join([
               interaction.requesting_block_notification,
               heightMessage,
-            ]));
+            ]);
+
+            return attemptSend({send: () => reply(waiting)});
           }
 
-          reply(join([interaction.block_notification, heightMessage]));
+          const found = join([interaction.block_notification, heightMessage]);
+
+          attemptSend({send: () => reply(found)});
 
           sub.removeAllListeners();
 

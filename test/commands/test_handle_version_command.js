@@ -7,6 +7,11 @@ const {handleVersionCommand} = require('./../../');
 const defaultResponse = [null, {statusCode: 200}, {version: '2.0.0'}];
 const url = 'https://registry.npmjs.org/ln-telegram/latest';
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = (overrides, response) => {
   const calls = {replies: [], requests: []};
 
@@ -123,6 +128,11 @@ const tests = [
       requests: [{url, json: true}],
     },
   },
+  {
+    args: makeArgs({reply: failToSend}),
+    description: 'Replies that fail to send are ignored',
+    expected: {replies: [], requests: [{url, json: true}]},
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -134,6 +144,9 @@ tests.forEach(({args, description, error, expected}) => {
 
       deepEqual(args.calls, expected, 'Got expected result');
     }
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

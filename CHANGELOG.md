@@ -1,6 +1,6 @@
 # Versions
 
-## Version 9.0.0
+## Version 9.0.1
 
 - `actOnMessageReply`, `handleButtonPush`: Cancel invoices on the node when
     their messages are deleted, moved or edited

@@ -17,6 +17,7 @@ const fromKeyType = '34349339';
 const hexAsUtf8 = hex => Buffer.from(hex, 'hex').toString('utf8');
 const hexFromBuf = buffer => buffer.toString('hex');
 const {isArray} = Array;
+const isPublicKey = n => !!n && /^[0-9A-F]{66}$/i.test(n);
 const maxAnswer = BigInt(80518);
 const messageType = '34349334';
 const minAnswer = BigInt(80509);
@@ -100,9 +101,14 @@ module.exports = ({description, lnd, payments, received, via}, cbk) => {
           return cbk();
         }
 
+        const fromRecord = messages.find(({type}) => type === fromKeyType);
+
+        // A from record that is not a public key is treated as not present
+        const hasFrom = !!fromRecord && isPublicKey(fromRecord.value);
+
         return cbk(null, {
           date: messages.find(({type}) => type === dateType),
-          from: messages.find(({type}) => type === fromKeyType),
+          from: hasFrom ? fromRecord : undefined,
           message: messageRecord,
           quiz: quizAnswers,
           signature: messages.find(({type}) => type === signatureType),

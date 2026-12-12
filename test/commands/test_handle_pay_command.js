@@ -122,6 +122,29 @@ const makeLnd = ({attempts, err, graph, reason, routes, status}) => {
   };
 };
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
+// Posting that a payment is pending fails
+const failToSendPending = async text => {
+  if (text.includes('pending')) {
+    throw new Error('FailedToSend');
+  }
+
+  return;
+};
+
+// Posting that a payment was sent fails
+const failToSendSent = async text => {
+  if (text.startsWith('Sent')) {
+    throw new Error('FailedToSend');
+  }
+
+  return;
+};
+
 const makeArgs = overrides => {
   const calls = {replies: []};
 
@@ -673,6 +696,62 @@ const tests = [
     error: [503, 'UnexpectedGetPaymentError', {err: 'err'}],
     expected: {replies: [['🤖 Paying 10...']]},
   },
+  {
+    args: makeArgs({reply: failToSend, text: '/pay request'}),
+    description: 'A failure to post why a payment was not sent is ignored',
+    expected: {payment: {tokens: 0}, replies: []},
+  },
+  {
+    args: makeArgs({
+      nodes: [{
+        from: 'node1',
+        lnd: makeLnd({
+          attempts: [
+            makeFailure({code: 'UNKNOWN_PAYMENT_HASH', index: 2}),
+            {status: 'IN_FLIGHT'},
+          ],
+          routes: [makeRoute({fee: 1})],
+          status: 'IN_FLIGHT',
+        }),
+        public_key: key,
+      }],
+      reply: failToSendPending,
+    }),
+    description: 'A failure to post that a payment is pending is ignored',
+    error: [503, 'PaymentStuckInPendingState'],
+    expected: {replies: []},
+  },
+  {
+    args: makeArgs({reply: failToSendSent}),
+    description: 'A payment is returned when posting that it was sent fails',
+    expected: {
+      payment: {
+        fee: 1,
+        hops: [
+          {
+            channel: '1x1x1',
+            fee: 1,
+            fee_mtokens: '1000',
+            forward: 10,
+            forward_mtokens: '10000',
+            public_key: peer,
+            timeout: 40,
+          },
+          {
+            channel: '2x2x2',
+            fee: 0,
+            fee_mtokens: '0',
+            forward: 10,
+            forward_mtokens: '10000',
+            public_key: destination,
+            timeout: 40,
+          },
+        ],
+        tokens: 11,
+      },
+      replies: [],
+    },
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -686,6 +765,9 @@ tests.forEach(({args, description, error, expected}) => {
     }
 
     deepEqual(args.calls.replies, expected.replies, 'Got expected replies');
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

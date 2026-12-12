@@ -3,6 +3,7 @@ const {getBorderCharacters} = require('table');
 const renderTable = require('table').table;
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const interaction = require('./../interaction');
 
@@ -13,6 +14,7 @@ const fillRatio = vsize => Array(Math.ceil(vsize / 1e6 * 6)).fill('█');
 const formatReport = n => `${interaction.mempool_report}\n\n\`\`\`${n}\`\`\``;
 const header = ['Wait', 'Fee Rate', 'Filled'];
 const {isArray} = Array;
+const {isFinite} = Number;
 const ok = 200;
 const vbytesLimit = 1e6;
 const virtualBlocksLimit = 6;
@@ -55,7 +57,7 @@ module.exports = ({from, id, reply, request, url}, cbk) => {
 
       // Get block data from mempool.space
       getMempool: ['checkAccess', ({}, cbk) => {
-        reply(interaction.requesting_mempool);
+        attemptSend({send: () => reply(interaction.requesting_mempool)});
 
         return request({
           json: true,
@@ -82,11 +84,18 @@ module.exports = ({from, id, reply, request, url}, cbk) => {
         }
 
         const blocks = getMempool.mempool
-          .filter(block => block.blockVSize <= vbytesLimit)
+          // A block keeps its place in line when other rows are left out
+          .map((block, index) => ({block, place: ++index}))
+          // Rows that are not a block size and a fee rate are left out
+          .filter(({block}) => !!block)
+          .filter(({block}) => isFinite(block.blockVSize))
+          .filter(({block}) => isFinite(block.medianFee))
+          .filter(({block}) => block.blockVSize >= 0 && block.medianFee >= 0)
+          .filter(({block}) => block.blockVSize <= vbytesLimit)
           .slice(Number(), virtualBlocksLimit)
-          .map((block, index) => {
+          .map(({block, place}) => {
             return [
-              waitTimeForBlock(++index),
+              waitTimeForBlock(place),
               feeAsRate(block.medianFee),
               fillRatio(block.blockVSize).join(String()),
             ];
@@ -101,11 +110,7 @@ module.exports = ({from, id, reply, request, url}, cbk) => {
       }],
 
       // Send response to telegram
-      reply: ['response', ({response}, cbk) => {
-        reply(response);
-
-        return cbk();
-      }],
+      reply: ['response', async ({response}) => await reply(response)],
     },
     returnResult({reject, resolve}, cbk));
   });

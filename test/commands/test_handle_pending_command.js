@@ -114,6 +114,11 @@ const makeLnd = ({methods}) => {
   return lnd;
 };
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = overrides => {
   const calls = {replies: [], working: 0};
 
@@ -317,6 +322,22 @@ const tests = [
     description: 'An error getting the block height is passed back',
     error: [503, 'GetWalletInfoErr', {err: 'err'}],
   },
+  {
+    args: makeArgs({working: failToSend}),
+    description: 'A working status that fails to send is ignored',
+    expected: {
+      replies: [{
+        options: {parse_mode: 'MarkdownV2'},
+        text: [
+          '⏳ Waiting for outbound 0\\.00000003 channel with alias 00000000 to confirm: `00`',
+          '⏳ Waiting to recover 0\\.00000001 in 1 hour from closing channel with alias 03030303',
+          '💸 Forwarding 0\\.00000001 for 0\\.00000001 fee from alias 02020202 to alias 03030303',
+          '👽 Probing out alias 03030303',
+        ],
+      }],
+      working: 0,
+    },
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -328,6 +349,9 @@ tests.forEach(({args, description, error, expected}) => {
 
       deepEqual(args.calls, expected, 'Got expected result');
     }
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

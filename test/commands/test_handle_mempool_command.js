@@ -12,6 +12,11 @@ const defaultResponse = [null, {statusCode: 200}, [
 const defaultUrl = 'https://mempool.space/api/v1/fees/mempool-blocks';
 const mempoolBlocksUrl = 'https://example.com/api/v1/fees/mempool-blocks';
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = (overrides, response) => {
   const calls = {replies: [], requests: []};
 
@@ -164,6 +169,36 @@ const tests = [
       requests: [{json: true, url: defaultUrl}],
     },
   },
+  {
+    args: makeArgs({}, [null, {statusCode: 200}, [
+      null,
+      {blockVSize: -2e6, medianFee: 1},
+      {blockVSize: '1', medianFee: 1},
+      {blockVSize: 1e6},
+      {blockVSize: 1e6, medianFee: -1},
+      {blockVSize: 5e5, medianFee: 5},
+    ]]),
+    description: 'A block keeps its wait time when other rows are left out',
+    expected: {
+      replies: [
+        ['🤖 Generating mempool report...'],
+        [
+          '⏹ **mempool.space reports:**',
+          '',
+          '``` Wait    Fee Rate  Filled ',
+          ' 60 min  ~5/vByte  ███    ',
+          '',
+          '```',
+        ],
+      ],
+      requests: [{json: true, url: defaultUrl}],
+    },
+  },
+  {
+    args: makeArgs({reply: failToSend}),
+    description: 'A report that fails to send is returned as an error',
+    error: new Error('FailedToSend'),
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -175,6 +210,9 @@ tests.forEach(({args, description, error, expected}) => {
 
       deepEqual(args.calls, expected, 'Got expected result');
     }
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

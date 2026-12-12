@@ -8,6 +8,8 @@
   "move_invoice_failed": "⚠️ Could not move the invoice. Try again?",
   "move_invoice_missing_from_node": "⚠️ The node that made this invoice is not connected, so it cannot be moved.",
   "move_invoice_missing_to_node": "⚠️ The node to move this invoice to is not connected.",
+  "move_invoice_stale": "⚠️ This invoice was already moved or canceled.",
+  "move_invoice_unconfirmed": "⚠️ Share the new invoice. The original may still be payable: cancel it from its message.",
   "pay_syntax": "/pay <payment request> \\[max payment amount]",
   "payment_is_stuck": "⚠️ Payment is pending",
   "peer_not_found": "🤖 Peer not found",

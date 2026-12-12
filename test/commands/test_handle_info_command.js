@@ -8,6 +8,10 @@ const {handleInfoCommand} = require('./../../');
 const key1 = Buffer.alloc(33, 2).toString('hex');
 const key2 = Buffer.alloc(33, 3).toString('hex');
 
+const failToRemove = async () => {
+  throw new Error('FailedToRemove');
+};
+
 const makeLnd = overrides => {
   return {
     default: {
@@ -93,6 +97,22 @@ const tests = [
     description: 'Node info is posted',
     expected: {
       removed: 1,
+      replies: [{
+        options: {parse_mode: 'MarkdownV2'},
+        text: [
+          'ℹ️ Info: alias\\_1 running 0\\.19\\.0\\-beta',
+          `\`${key1}\``,
+          '1 active channel and 1 peer\\.',
+          '',
+        ],
+      }],
+    },
+  },
+  {
+    args: makeArgs({remove: failToRemove}),
+    description: 'A command message that cannot be removed is ignored',
+    expected: {
+      removed: 0,
       replies: [{
         options: {parse_mode: 'MarkdownV2'},
         text: [

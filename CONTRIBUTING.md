@@ -57,3 +57,11 @@
 - Check added and modified lines for width, including new files.
 - Remember that `git diff --check` checks whitespace, not line length.
 - Review variable blocks for independence and headers for a single block.
+
+## Code Review
+
+- Use only open-ended questions in review comments.
+- Describe a scenario or expected behavior in enough detail for the author to
+    investigate and for the reviewer to assess the fix.
+- Leave it to the author to locate the issue, identify the cause, and decide
+    how to resolve it.

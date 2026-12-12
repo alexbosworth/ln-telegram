@@ -1,6 +1,7 @@
 const asyncAuto = require('async/auto');
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {bot} = require('./../interaction');
 const {checkAccess} = require('./../authentication');
 
@@ -56,7 +57,7 @@ module.exports = ({from, id, named, reply, request, version}, cbk) => {
 
       // Get version from NPM
       getVersion: ['checkAccess', ({}, cbk) => {
-        reply(currentVersion(version));
+        attemptSend({send: () => reply(currentVersion(version))});
 
         return request({json: true, url: url(named)}, (err, response, pkg) => {
           if (
@@ -66,12 +67,12 @@ module.exports = ({from, id, named, reply, request, version}, cbk) => {
             !pkg ||
             !pkg.version
           ) {
-            reply(failedToGetLatestVersion);
+            attemptSend({send: () => reply(failedToGetLatestVersion)});
 
             return cbk();
           }
 
-          reply(latestVersion(pkg.version));
+          attemptSend({send: () => reply(latestVersion(pkg.version))});
 
           return cbk();
         });

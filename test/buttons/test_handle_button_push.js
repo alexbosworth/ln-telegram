@@ -3,12 +3,14 @@ const {InlineKeyboard} = require('grammy');
 const {rejects} = require('node:assert').strict;
 const test = require('node:test');
 
+const {getInfoResponse} = require('./../fixtures');
 const handleButtonPush = require('./../../buttons/handle_button_push');
 const {key} = require('./../fixtures/encoded');
 const {request} = require('./../fixtures/encoded');
 const {trade} = require('./../fixtures/encoded');
 
 const anchor = 'anchor-trade-secret:AAZzZWNyZXQBC2Rlc2NyaXB0aW9u';
+const getInfoRes = () => JSON.parse(JSON.stringify(getInfoResponse));
 const invoiceTitle = 'Invoice: 0.00000001 “description”';
 const stopTitle = '🤖 Are you sure that you want to stop the bot?';
 const tradeTitle = 'Trade-Secret: 0.00000001 “description” expires 1/1/2026';
@@ -55,6 +57,7 @@ const makeLnd = ({}) => {
           payment_request: request,
         });
       },
+      getInfo: ({}, cbk) => cbk(null, getInfoRes()),
       lookupInvoice: ({}, cbk) => cbk(null, {
         add_index: '1',
         amt_paid_msat: '0',
@@ -412,6 +415,35 @@ const tests = [
           ],
         }],
       },
+      lnd: {canceled: 0, created: 0},
+    },
+  },
+  {
+    args: makeArgs({ctx: makeCtx({data: 'cancel-invoice'})}),
+    description: 'Pushing a button on a message with no text posts a warning',
+    expected: {
+      ctx: {
+        answered: 1,
+        deleted: 0,
+        edits: [],
+        replies: [{
+          options: {
+            parse_mode: 'Markdown',
+            reply_markup: new InlineKeyboard().text('OK', 'remove-message'),
+          },
+          text: [
+            '🤖 Unexpected button pushed. This button may no longer be supported?',
+          ],
+        }],
+      },
+      lnd: {canceled: 0, created: 0},
+    },
+  },
+  {
+    args: makeArgs({ctx: makeCtx({data: 'remove-message'})}),
+    description: 'Pushing remove on a message with no text removes it',
+    expected: {
+      ctx: {answered: 1, deleted: 1, edits: [], replies: []},
       lnd: {canceled: 0, created: 0},
     },
   },

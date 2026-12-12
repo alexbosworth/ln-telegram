@@ -6,6 +6,7 @@ const {payViaRoutes} = require('ln-service');
 const {returnResult} = require('asyncjs-util');
 const {subscribeToProbeForRoute} = require('ln-service');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const decodeCommand = require('./decode_command');
 const {icons} = require('./../interface');
@@ -273,7 +274,7 @@ module.exports = ({budget, from, id, nodes, reply, text}, cbk) => {
           if (!!res.is_pending) {
             const text = interaction.payment_is_stuck;
 
-            reply(text);
+            attemptSend({send: () => reply(text)});
 
             return cbk([503, 'PaymentStuckInPendingState']);
           }
@@ -297,7 +298,10 @@ module.exports = ({budget, from, id, nodes, reply, text}, cbk) => {
         'getPayment',
         async ({decodeRequest, getPayment}) =>
       {
-        await reply(`Sent ${decodeRequest.tokens}! Fee: ${getPayment.fee}.`);
+        const sent = `Sent ${decodeRequest.tokens}! Fee: ${getPayment.fee}.`;
+
+        // The payment was made, so it is returned even if this is not posted
+        return await attemptSend({send: () => reply(sent)});
       }],
     },
     (err, res) => {
@@ -358,7 +362,7 @@ module.exports = ({budget, from, id, nodes, reply, text}, cbk) => {
           return returnResult({reject, resolve, of: 'getPayment'}, cbk)(err);
         }
 
-        reply(text);
+        attemptSend({send: () => reply(text)});
 
         return returnResult({reject, resolve, of: 'getPayment'}, cbk)(null, {
           getPayment: {tokens: 0},

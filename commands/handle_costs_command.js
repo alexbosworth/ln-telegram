@@ -6,6 +6,7 @@ const {getRebalancePayments} = require('ln-sync');
 const renderTable = require('table').table;
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const {formatTokens} = require('./../interface');
 const {preventLinks} = require('./../interface');
@@ -99,7 +100,7 @@ module.exports = ({from, id, nodes, reply, request, working}, cbk) => {
 
       // Get chain transactions
       getTransactions: ['checkAccess', ({}, cbk) => {
-        working();
+        attemptSend({send: () => working()});
 
         const after = new Date(now() - weekMs).toISOString();
         const dayStart = new Date(now() - dayMs).toISOString();
@@ -172,11 +173,7 @@ module.exports = ({from, id, nodes, reply, request, working}, cbk) => {
       }],
 
       // Send response to telegram
-      reply: ['response', ({response}, cbk) => {
-        reply(response);
-
-        return cbk();
-      }],
+      reply: ['response', async ({response}) => await reply(response)],
     },
     returnResult({reject, resolve}, cbk));
   });

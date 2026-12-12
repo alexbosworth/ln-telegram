@@ -158,6 +158,11 @@ const makeLnd = ({invoices, methods, payments, transactions}) => {
   return lnd;
 };
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = overrides => {
   const calls = {replies: [], working: 0};
 
@@ -369,6 +374,23 @@ const tests = [
       working: 1,
     },
   },
+  {
+    args: makeArgs({working: failToSend}),
+    description: 'A working status that fails to send is ignored',
+    expected: {
+      replies: [[
+        '⚡️ Spent on node1',
+        '',
+        '```- No fees paid in the past week```',
+      ]],
+      working: 0,
+    },
+  },
+  {
+    args: makeArgs({reply: failToSend}),
+    description: 'A report that fails to send is returned as an error',
+    error: new Error('FailedToSend'),
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -380,6 +402,9 @@ tests.forEach(({args, description, error, expected}) => {
 
       deepEqual(args.calls, expected, 'Got expected result');
     }
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

@@ -6,6 +6,7 @@ const {getNodeAlias} = require('ln-sync');
 const {getPendingChannels} = require('ln-service');
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const pendingPayments = require('./pending_payments');
 const pendingSummary = require('./pending_summary');
@@ -60,7 +61,7 @@ module.exports = ({from, id, nodes, reply, working}, cbk) => {
 
       // Get HTLCs in channels
       getHtlcs: ['checkAccess', ({}, cbk) => {
-        working();
+        attemptSend({send: () => working()});
 
         return asyncMap(nodes, ({from, lnd}, cbk) => {
           return getChannels({lnd}, (err, res) => {

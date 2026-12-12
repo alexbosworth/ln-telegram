@@ -1,6 +1,7 @@
 const asyncAuto = require('async/auto');
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {preventLinks} = require('./../interface');
 
 const {isArray} = Array;
@@ -74,7 +75,7 @@ module.exports = ({help, nodes, reply, text}, cbk) => {
             .concat(nodes.map(({from}, i) => `- ${i + 1}: ${noLinks(from)}`))
             .concat([syntax.join(' ')]);
 
-          reply(text.join('\n'));
+          attemptSend({send: () => reply(text.join('\n'))});
 
           return cbk([400, 'UnknownNodeToUseForCommand']);
         }

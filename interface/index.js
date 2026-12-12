@@ -1,3 +1,4 @@
+const attemptSend = require('./attempt_send');
 const callbackCommands = require('./callback_commands');
 const editQuestions = require('./edit_questions');
 const formatTokens = require('./format_tokens');
@@ -8,6 +9,7 @@ const preventLinks = require('./prevent_links');
 const titles = require('./titles');
 
 module.exports = {
+  attemptSend,
   callbackCommands,
   editQuestions,
   formatTokens,

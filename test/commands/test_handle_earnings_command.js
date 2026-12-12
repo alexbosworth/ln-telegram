@@ -152,6 +152,10 @@ const makeLnd = ({err, forwards, pages, paid}) => {
   };
 };
 
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = (overrides, workingErr) => {
   const calls = {replies: [], working: 0};
 
@@ -386,6 +390,11 @@ const tests = [
       ]],
       working: 1,
     },
+  },
+  {
+    args: makeArgs({reply: failToSend}),
+    description: 'A report that fails to send is returned as an error',
+    error: new Error('FailedToSend'),
   },
 ];
 

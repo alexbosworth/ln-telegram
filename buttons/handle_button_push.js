@@ -65,7 +65,18 @@ module.exports = ({bot, ctx, id, nodes}, cbk) => {
 
       // Find button command type
       type: ['checkAccess', ({}, cbk) => {
-        const {data} = ctx.update.callback_query;
+        const {data, message} = ctx.update.callback_query;
+
+        const isTextless = [
+          callbackCommands.removeMessage,
+          callbackCommands.terminateBot,
+        ].includes(data);
+
+        // Other buttons act on the text of their message, which is missing
+        // when Telegram no longer has the message
+        if (!isTextless && (!message || !message.text)) {
+          return cbk();
+        }
 
         // Moving invoice has the button name as a prefix
         if (data.startsWith(callbackCommands.moveInvoiceNode)) {

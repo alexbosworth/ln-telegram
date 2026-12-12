@@ -67,6 +67,11 @@ const makeLnd = ({alias, methods, partner}) => {
   return lnd;
 };
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = overrides => {
   const calls = {replies: [], working: 0};
 
@@ -257,6 +262,31 @@ const tests = [
     error: [503, 'UnexpectedGetChannelsError', {err: 'err'}],
     expected: {replies: [], working: 2},
   },
+  {
+    args: makeArgs({working: failToSend}),
+    description: 'A working status that fails to send is ignored',
+    expected: {
+      replies: [{
+        options: {parse_mode: 'MarkdownV2'},
+        text: [
+          '🌊 *Liquidity with alice 03030303:*',
+          '',
+          '```',
+          ' Inbound   0.00002000  0.02% (200) ',
+          ' Outbound  0.00001000  0.01% (100) ',
+          '',
+          '```',
+        ],
+      }],
+      working: 0,
+    },
+  },
+  {
+    args: makeArgs({reply: failToSend, text: '/liquidity bob'}),
+    description: 'A failure to post that a peer is not found is ignored',
+    error: [404, 'FailedToFindPeerMatch'],
+    expected: {replies: [], working: 1},
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -268,6 +298,9 @@ tests.forEach(({args, description, error, expected}) => {
     }
 
     deepEqual(args.calls, expected, 'Got expected calls');
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

@@ -359,6 +359,60 @@ const tests = [
       title: 'question',
     },
   },
+  {
+    args: makeArgs({
+      payments: [{
+        messages: [
+          {
+            type: '34349334',
+            value: Buffer.from('message').toString('hex'),
+          },
+          {
+            type: '34349339',
+            value: '',
+          },
+        ],
+      }],
+    }),
+    description: 'An empty from key is treated as no from key',
+    expected: {
+      icon: '💵',
+      message: 'Received 0\\.00000001 for “description” via x \\- Sender message: “message”',
+      quiz: [],
+      title: 'message',
+    },
+  },
+  {
+    args: makeArgs({
+      payments: [{
+        messages: [
+          {
+            type: '34349334',
+            value: Buffer.from('message').toString('hex'),
+          },
+          {
+            type: '34349339',
+            value: Buffer.alloc(32).toString('hex'),
+          },
+          {
+            type: '34349343',
+            value: Buffer.alloc(1).toString('hex'),
+          },
+          {
+            type: '34349337',
+            value: Buffer.alloc(1).toString('hex'),
+          },
+        ],
+      }],
+    }),
+    description: 'A from key of the wrong size is treated as no from key',
+    expected: {
+      icon: '💵',
+      message: 'Received 0\\.00000001 for “description” via x \\- Sender message: “message”',
+      quiz: [],
+      title: 'message',
+    },
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {

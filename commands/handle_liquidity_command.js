@@ -7,6 +7,7 @@ const {getLiquidity} = require('ln-sync');
 const {getNodeAlias} = require('ln-sync');
 const {returnResult} = require('asyncjs-util');
 
+const {attemptSend} = require('./../interface');
 const {checkAccess} = require('./../authentication');
 const interaction = require('./../interaction');
 const {liquiditySummary} = require('./../messages');
@@ -86,7 +87,7 @@ module.exports = (args, cbk) => {
           return cbk();
         }
 
-        args.working();
+        attemptSend({send: () => args.working()});
 
         return asyncMap(args.nodes, (node, cbk) => {
           return getChannels({lnd: node.lnd}, (err, res) => {
@@ -151,7 +152,7 @@ module.exports = (args, cbk) => {
         const [withPeer, other] = uniq(getKey.filter(n => !!n).map(n => n.id));
 
         if (!withPeer || !!other) {
-          args.reply(interaction.peer_not_found);
+          attemptSend({send: () => args.reply(interaction.peer_not_found)});
 
           return cbk([404, 'FailedToFindPeerMatch']);
         }
@@ -165,7 +166,7 @@ module.exports = (args, cbk) => {
         'withPeer',
         ({getKey, withPeer}, cbk) =>
       {
-        args.working();
+        attemptSend({send: () => args.working()});
 
         return asyncMap(args.nodes, (node, cbk) => {
           return getLiquidity({
@@ -205,7 +206,7 @@ module.exports = (args, cbk) => {
         'withPeer',
         ({getKey, withPeer}, cbk) =>
       {
-        args.working();
+        attemptSend({send: () => args.working()});
 
         return asyncMap(args.nodes, (node, cbk) => {
           return getLiquidity({

@@ -19,11 +19,11 @@
     "goldengate": "18.0.0",
     "grammy": "1.48.0",
     "ln-accounting": "11.0.1",
-    "ln-service": "61.1.0",
+    "ln-service": "61.2.0",
     "ln-sync": "9.0.0",
     "luxon": "3.7.2",
     "paid-services": "11.2.0",
-    "table": "6.10.1"
+    "table": "6.10.2"
   },
   "description": "Lightning Network Telegram bot commands",
   "devDependencies": {
@@ -60,5 +60,5 @@
     "integration-tests": "node test/integration",
     "test": "node --experimental-test-coverage --experimental-test-isolation=none --test test/buttons/*.js test/commands/*.js test/interface/*.js test/messages/*.js test/post/*.js test/replies/*.js"
   },
-  "version": "9.0.0"
+  "version": "9.0.1"
 }

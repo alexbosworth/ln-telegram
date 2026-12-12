@@ -3,6 +3,10 @@ const test = require('node:test');
 
 const {handleConnectCommand} = require('./../../');
 
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = overrides => {
   const calls = {replies: []};
 
@@ -29,14 +33,19 @@ const tests = [
     description: 'A bot that is not connected replies with the connect code',
     expected: {replies: ['🤖 Connection code is: `1`']},
   },
+  {
+    args: makeArgs({reply: failToSend}),
+    description: 'A reply that fails to send is ignored',
+    expected: {replies: []},
+  },
 ];
 
 tests.forEach(({args, description, expected}) => {
-  return test(description, (context, end) => {
-    handleConnectCommand(args);
+  return test(description, async () => {
+    await handleConnectCommand(args);
 
     deepEqual(args.calls, expected, 'Got expected result');
 
-    return end();
+    return;
   });
 });

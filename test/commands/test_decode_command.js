@@ -13,6 +13,11 @@ const nodes = [
   {from: 'node2', lnd: {id: 'lnd2'}},
 ];
 
+const afterSends = () => new Promise(resolve => setImmediate(resolve));
+const failToSend = async () => {
+  throw new Error('FailedToSend');
+};
+
 const makeArgs = overrides => {
   const calls = {replies: []};
 
@@ -96,6 +101,12 @@ const tests = [
       ]],
     },
   },
+  {
+    args: makeArgs({nodes, reply: failToSend, text: '/pay'}),
+    description: 'A failure to post the nodes to select from is ignored',
+    error: [400, 'UnknownNodeToUseForCommand'],
+    expected: {replies: []},
+  },
 ];
 
 tests.forEach(({args, description, error, expected}) => {
@@ -109,6 +120,9 @@ tests.forEach(({args, description, error, expected}) => {
     }
 
     deepEqual(args.calls.replies, expected.replies, 'Got expected replies');
+
+    // A send that was not awaited fails after the command is finished
+    await afterSends();
 
     return;
   });

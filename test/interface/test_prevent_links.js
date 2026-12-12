@@ -119,6 +119,36 @@ const tests = [
     description: 'Text that already has word joiners is not changed',
     expected: {text: '@\u2060lightning #\u2060reckless'},
   },
+  {
+    args: {text: 'a\u061cb\u200ec\u200fd\u2066e\u2067f\u2068g\u2069h'},
+    description: 'Direction marks are taken out',
+    expected: {text: 'abcdefgh'},
+  },
+  {
+    args: {text: 'lnd.\u2067example.com'},
+    description: 'A domain name split by a direction mark gets word joiners',
+    expected: {text: 'lnd.\u2060example.\u2060com'},
+  },
+  {
+    args: {text: 'lnd.\u202aexample.\rcom @\u0333lightning'},
+    description: 'Characters that Telegram deletes cannot hide a link',
+    expected: {text: 'lnd.\u2060example.\u2060com @\u2060lightning'},
+  },
+  {
+    args: {text: 'a\u030ab\u033fc\u2028d\u202ee'},
+    description: 'Characters that Telegram deletes are taken out',
+    expected: {text: 'abcde'},
+  },
+  {
+    args: {text: 'lnd\x09example.com\x01@lightning'},
+    description: 'Control characters become spaces, as they do in Telegram',
+    expected: {text: 'lnd example.\u2060com @\u2060lightning'},
+  },
+  {
+    args: {text: 'line 1\nline 2'},
+    description: 'A line break is not changed',
+    expected: {text: 'line 1\nline 2'},
+  },
 ];
 
 tests.forEach(({args, description, expected}) => {

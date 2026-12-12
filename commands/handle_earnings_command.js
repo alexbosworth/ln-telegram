@@ -241,11 +241,7 @@ module.exports = ({from, id, nodes, reply, working}, cbk) => {
       }],
 
       // Send response to telegram
-      reply: ['response', ({response}, cbk) => {
-        reply(response);
-
-        return cbk();
-      }],
+      reply: ['response', async ({response}) => await reply(response)],
     },
     returnResult({reject, resolve}, cbk));
   });

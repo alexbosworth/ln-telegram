@@ -59,7 +59,14 @@ module.exports = ({from, id, nodes, remove, reply}, cbk) => {
       checkAccess: ['validate', ({}, cbk) => checkAccess({from, id}, cbk)],
 
       // Remove the invocation command
-      remove: ['checkAccess', async ({}) => await remove()],
+      remove: ['checkAccess', async ({}) => {
+        try {
+          return await remove();
+        } catch (err) {
+          // Ignore errors
+          return;
+        }
+      }],
 
       // Get wallet info
       getInfo: ['checkAccess', ({}, cbk) => {
