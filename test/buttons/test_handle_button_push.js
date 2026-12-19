@@ -7,13 +7,10 @@ const {getInfoResponse} = require('./../fixtures');
 const handleButtonPush = require('./../../buttons/handle_button_push');
 const {key} = require('./../fixtures/encoded');
 const {request} = require('./../fixtures/encoded');
-const {trade} = require('./../fixtures/encoded');
 
-const anchor = 'anchor-trade-secret:AAZzZWNyZXQBC2Rlc2NyaXB0aW9u';
 const getInfoRes = () => JSON.parse(JSON.stringify(getInfoResponse));
 const invoiceTitle = 'Invoice: 0.00000001 “description”';
 const stopTitle = '🤖 Are you sure that you want to stop the bot?';
-const tradeTitle = 'Trade-Secret: 0.00000001 “description” expires 1/1/2026';
 
 const makeBot = ({}) => {
   return {
@@ -65,12 +62,11 @@ const makeLnd = ({}) => {
         cltv_expiry: '18',
         creation_date: '1',
         description_hash: Buffer.alloc(0),
-        // The trade expires in 2100 so that it can be created again
         expiry: '4102444799',
         features: {},
         htlcs: [],
         is_keysend: false,
-        memo: anchor,
+        memo: 'description',
         payment_addr: Buffer.alloc(32),
         payment_request: request,
         private: false,
@@ -146,16 +142,6 @@ const tests = [
   },
   {
     args: makeArgs({
-      ctx: makeCtx({data: 'cancel-trade', text: `${tradeTitle}\n${trade}`}),
-    }),
-    description: 'Pushing cancel on a trade cancels the trade',
-    expected: {
-      ctx: {answered: 1, deleted: 1, edits: [], replies: []},
-      lnd: {canceled: 1, created: 0},
-    },
-  },
-  {
-    args: makeArgs({
       ctx: makeCtx({
         data: 'switch-invoice-to-031b84c5567b126440995d3ed5aaba0565d71e18346048',
         text: `${invoiceTitle}\n${request}`,
@@ -178,19 +164,6 @@ const tests = [
           text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
         }],
       },
-      lnd: {canceled: 1, created: 1},
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        data: 'switch-trade-to-031b84c5567b126440995d3ed5aaba0565d71e18346048',
-        text: `${tradeTitle}\n${trade}`,
-      }),
-    }),
-    description: 'Pushing a node on a trade moves the trade to the node',
-    expected: {
-      ctx: {answered: 1, deleted: 1, edits: [], replies: []},
       lnd: {canceled: 1, created: 1},
     },
   },
@@ -295,99 +268,6 @@ const tests = [
             '_How much should this invoice be for?_',
           ],
         }],
-      },
-      lnd: {canceled: 0, created: 0},
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        data: 'set-trade-description',
-        text: `${tradeTitle}\n${trade}`,
-      }),
-    }),
-    description: 'Pushing set description on a trade asks for a description',
-    expected: {
-      ctx: {
-        answered: 1,
-        deleted: 1,
-        edits: [],
-        replies: [{
-          options: {
-            parse_mode: 'MarkdownV2',
-            reply_markup: {
-              force_reply: true,
-              input_field_placeholder: 'Describe the secret you are selling...',
-            },
-          },
-          text: [
-            'Trade\\-Secret: 0\\.00000001 “description” expires 1/1/2026',
-            `\`${trade}\``,
-            '',
-            '_What are you selling?_',
-          ],
-        }],
-      },
-      lnd: {canceled: 0, created: 0},
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        data: 'set-trade-expires-at',
-        text: `${tradeTitle}\n${trade}`,
-      }),
-    }),
-    description: 'Pushing expiry on a trade asks for an expiry date',
-    expected: {
-      ctx: {
-        answered: 1,
-        deleted: 1,
-        edits: [],
-        replies: [{
-          options: {
-            parse_mode: 'MarkdownV2',
-            reply_markup: {
-              force_reply: true,
-              input_field_placeholder: 'YYYY-MM-DD',
-            },
-          },
-          text: [
-            'Trade\\-Secret: 0\\.00000001 “description” expires 1/1/2026',
-            `\`${trade}\``,
-            '',
-            '_Trade expiry date? \\(YYYY\\-MM\\-DD format\\)_',
-          ],
-        }],
-      },
-      lnd: {canceled: 0, created: 0},
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({data: 'set-trade-node', text: `${tradeTitle}\n${trade}`}),
-    }),
-    description: 'Pushing node on a trade shows the nodes to move it to',
-    expected: {
-      ctx: {
-        answered: 1,
-        deleted: 0,
-        edits: [{
-          options: {
-            entities: [],
-            reply_markup: new InlineKeyboard()
-              .text('Set Description', 'set-trade-description')
-              .text('Expiry...', 'set-trade-expires-at')
-              .text('🗑', 'cancel-trade')
-              .row()
-              .text(
-                'Node: node1',
-                'switch-trade-to-031b84c5567b126440995d3ed5aaba0565d71e18346048'
-              ),
-          },
-          text: [tradeTitle, trade],
-        }],
-        replies: [],
       },
       lnd: {canceled: 0, created: 0},
     },

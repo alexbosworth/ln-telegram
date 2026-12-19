@@ -12,22 +12,22 @@
     "url": "https://github.com/alexbosworth/ln-telegram/issues"
   },
   "dependencies": {
-    "@alexbosworth/fiat": "4.0.1",
+    "@alexbosworth/fiat": "4.1.0",
     "async": "3.2.6",
-    "asyncjs-util": "1.2.12",
+    "asyncjs-util": "1.2.14",
     "bolt07": "2.0.0",
-    "goldengate": "18.0.0",
+    "goldengate": "19.0.0",
     "grammy": "1.48.0",
-    "ln-accounting": "11.0.1",
-    "ln-service": "61.2.0",
-    "ln-sync": "9.0.0",
+    "ln-accounting": "11.0.2",
+    "ln-service": "63.0.1",
+    "ln-sync": "10.0.0",
     "luxon": "3.7.2",
-    "paid-services": "11.2.0",
-    "table": "6.10.2"
+    "paid-services": "12.3.1",
+    "table": "6.10.4"
   },
   "description": "Lightning Network Telegram bot commands",
   "devDependencies": {
-    "ln-docker-daemons": "9.1.0"
+    "ln-docker-daemons": "9.4.1"
   },
   "engines": {
     "node": ">=22"
@@ -60,5 +60,5 @@
     "integration-tests": "node test/integration",
     "test": "node --experimental-test-coverage --experimental-test-isolation=none --test test/buttons/*.js test/commands/*.js test/interface/*.js test/messages/*.js test/post/*.js test/replies/*.js"
   },
-  "version": "9.0.1"
+  "version": "10.0.0"
 }

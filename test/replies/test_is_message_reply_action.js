@@ -4,7 +4,6 @@ const test = require('node:test');
 const {isMessageReplyAction} = require('./../../replies');
 const {key} = require('./../fixtures/encoded');
 const {request} = require('./../fixtures/encoded');
-const {nodeTrade: trade} = require('./../fixtures/encoded');
 
 const join = lines => lines.join('\n');
 
@@ -40,23 +39,6 @@ const tests = [
   {
     args: makeArgs({}),
     description: 'A reply to an invoice question is a reply action',
-    expected: true,
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        reply: {
-          from: {id: 2},
-          text: join([
-            'Trade-Secret: 0.00000001 “description” expires 1/1/2100',
-            trade,
-            '',
-            'What are you selling?',
-          ]),
-        },
-      }),
-    }),
-    description: 'A reply to a trade question is a reply action',
     expected: true,
   },
   {

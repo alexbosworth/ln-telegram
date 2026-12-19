@@ -30,7 +30,7 @@ const makeCtx = ({text}) => {
 };
 
 // The node has the invoice, which can fail to cancel or can be already paid
-const makeLnd = ({cancelErr, lookupErr, settled}) => {
+const makeLnd = ({cancelErr, lookupErr, settled, state}) => {
   const canceled = [];
 
   return {
@@ -62,7 +62,7 @@ const makeLnd = ({cancelErr, lookupErr, settled}) => {
           settle_date: !!settled ? '1' : '0',
           settle_index: !!settled ? '1' : '0',
           settled: !!settled,
-          state: !!settled ? 'SETTLED' : 'OPEN',
+          state: state || (!!settled ? 'SETTLED' : 'OPEN'),
           value: '1',
           value_msat: '1000',
         });
@@ -174,6 +174,19 @@ const tests = [
       }],
     }),
     description: 'The message of an invoice that was already paid is removed',
+    expected: {
+      calls: {answered: 1, deleted: 1, replies: []},
+      canceled: [id],
+    },
+  },
+  {
+    args: makeArgs({
+      nodes: [{
+        lnd: makeLnd({cancelErr: 'err', state: 'PENDING_SETTLE'}),
+        public_key: key,
+      }],
+    }),
+    description: 'The message of an invoice that is settling is removed',
     expected: {
       calls: {answered: 1, deleted: 1, replies: []},
       canceled: [id],

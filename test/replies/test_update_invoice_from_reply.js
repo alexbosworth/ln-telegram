@@ -713,6 +713,28 @@ const tests = [
     args: makeArgs({
       nodes: [{
         from: 'node1',
+        lnd: makeLnd({cancelErr: 'err', state: 'PENDING_SETTLE'}),
+        public_key: key,
+      }],
+    }),
+    description: 'An invoice that is settling is not updated or posted again',
+    expected: {
+      canceled: [id],
+      created: [],
+      deleted: [{chat: 1, id: 4}, {chat: 1, id: 3}],
+      replies: [{
+        options: {
+          parse_mode: 'Markdown',
+          reply_markup: new InlineKeyboard().text('OK', 'remove-message'),
+        },
+        text: ['⚠️ _Invoice already paid, so it cannot be changed._'],
+      }],
+    },
+  },
+  {
+    args: makeArgs({
+      nodes: [{
+        from: 'node1',
         lnd: makeLnd({cancelErr: 'err', lookupErr: 'err'}),
         public_key: key,
       }],

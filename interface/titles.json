@@ -1,4 +1,3 @@
 {
-  "createdInvoicePrefix": "Invoice: ",
-  "createdTradePrefix": "Trade-Secret: "
+  "createdInvoicePrefix": "Invoice: "
 }

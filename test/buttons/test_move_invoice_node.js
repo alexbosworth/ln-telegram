@@ -127,11 +127,16 @@ const makeInvoice = ({state}) => {
 const makeLnd = args => {
   const {addErr, cancelErr, isCancelLost, isSlow, lookupErr} = args;
   const {isRecheckFlaky, newRequest, paidOnCancel} = args;
-  const {recheckErr, settled} = args;
+  const {recheckErr, settled, settling} = args;
 
   const calls = {canceled: [], created: 0};
   let lookups = 0;
   let state = !!settled ? 'SETTLED' : 'OPEN';
+
+  // LND is still settling the payment of the invoice
+  if (!!settling) {
+    state = 'PENDING_SETTLE';
+  }
 
   return {
     calls,
@@ -393,6 +398,30 @@ const tests = [
       ],
     }),
     description: 'A paid invoice is not moved',
+    expected: {
+      ctx: {
+        answered: 1,
+        deleted: 0,
+        replies: [{
+          options: actions,
+          text: ['⚠️ _Invoice already paid, so it cannot be changed._'],
+        }],
+      },
+      nodes: [{canceled: [], created: 0}, {canceled: [], created: 0}],
+    },
+  },
+  {
+    args: makeArgs({
+      nodes: [
+        {
+          from: 'node1',
+          lnd: makeLnd({settling: true}),
+          public_key: key,
+        },
+        makeOther({}),
+      ],
+    }),
+    description: 'An invoice that is settling is not moved',
     expected: {
       ctx: {
         answered: 1,

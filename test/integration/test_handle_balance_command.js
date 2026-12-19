@@ -1,7 +1,7 @@
 const {deepEqual} = require('node:assert').strict;
 const test = require('node:test');
 
-const {getNode} = require('lightning');
+const {getNode} = require('ln-service');
 const {setupChannel} = require('ln-docker-daemons');
 const {spawnLightningCluster} = require('ln-docker-daemons');
 

@@ -20,6 +20,7 @@ const {isArray} = Array;
 const isBusy = ([code]) => code === 409;
 const isGone = ([code]) => code === 410;
 const isMissing = n => /unable to locate invoice|no existing invoices/.test(n);
+const isPaidInvoice = n => !!n.is_confirmed || !!n.is_confirming;
 const lookups = {interval: 1000, times: 3};
 const moving = new Set();
 const paidCode = 'InvoiceWasAlreadyPaid';
@@ -122,8 +123,8 @@ module.exports = ({ctx, nodes}, cbk) => {
             return cbk([410, 'InvoiceWasAlreadyMovedOrCanceled']);
           }
 
-          // A paid invoice is not replaced
-          if (!!res.is_confirmed) {
+          // A paid invoice is not replaced, including one LND is settling
+          if (isPaidInvoice(res)) {
             return cbk([400, paidCode]);
           }
 
@@ -369,7 +370,7 @@ module.exports = ({ctx, nodes}, cbk) => {
         }
 
         const [, code] = error;
-        const isPaid = !!getInvoice.value && getInvoice.value.is_confirmed;
+        const isPaid = !!getInvoice.value && isPaidInvoice(getInvoice.value);
 
         // Exit early when the invoice cannot be moved because it was paid,
         // which includes being paid after the replacement was made

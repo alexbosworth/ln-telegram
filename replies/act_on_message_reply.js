@@ -4,7 +4,6 @@ const {returnResult} = require('asyncjs-util');
 const {callbackCommands} = require('./../interface');
 const replyActionType = require('./reply_action_type');
 const updateInvoiceFromReply = require('./update_invoice_from_reply');
-const updateTradeFromReply = require('./update_trade_from_reply');
 
 const {isArray} = Array;
 
@@ -87,10 +86,6 @@ module.exports = ({api, ctx, id, nodes, request}, cbk) => {
         case callbackCommands.setInvoiceDescription:
         case callbackCommands.setInvoiceTokens:
           return updateInvoiceFromReply({api, ctx, id, nodes, request}, cbk);
-
-        case callbackCommands.setTradeDescription:
-        case callbackCommands.setTradeExpiresAt:
-          return updateTradeFromReply({api, ctx, id, nodes}, cbk);
 
         default:
           return cbk();

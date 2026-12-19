@@ -14,6 +14,5 @@
   "commands/handle_stop_command",
   "commands/handle_version_command",
   "buttons/handle_button_push",
-  "replies/update_invoice_from_reply",
-  "replies/update_trade_from_reply"
+  "replies/update_invoice_from_reply"
 ]

@@ -1,30 +1,18 @@
 const {deepEqual} = require('node:assert').strict;
 const {InlineKeyboard} = require('grammy');
 const {rejects} = require('node:assert').strict;
-const {Settings} = require('luxon');
 const test = require('node:test');
 
 const {getInfoResponse} = require('./../fixtures');
 const {actOnMessageReply} = require('./../../replies');
 const {key} = require('./../fixtures/encoded');
 const {request} = require('./../fixtures/encoded');
-const {nodeTrade: trade} = require('./../fixtures/encoded');
 
-// Anchored trade data: secret “secret” with description “description”
-const anchor = 'anchor-trade-secret:AAZzZWNyZXQBC2Rlc2NyaXB0aW9u';
 const getInfoRes = () => JSON.parse(JSON.stringify(getInfoResponse));
 const invoiceId = Buffer.alloc(32).toString('hex');
 const invoiceTitle = 'Invoice: 0.00000001 “description”';
 const join = lines => lines.join('\n');
-// Anchored trade data: secret “secret” with description “new description”
-const newAnchor = 'anchor-trade-secret:AAZzZWNyZXQBD25ldyBkZXNjcmlwdGlvbg==';
 const rates = {eur: {value: 50000}, usd: {value: 100000}};
-const tradeId = Buffer.alloc(32).toString('hex');
-const tradeTitle = 'Trade-Secret: 0.00000001 “description” expires 1/1/2100';
-
-// The trade expiry date is shown in the default locale and zone, so pin those
-Settings.defaultLocale = 'en-US';
-Settings.defaultZone = 'utc';
 
 const makeApi = ({}) => {
   const deleted = [];
@@ -62,7 +50,7 @@ const makeCtx = ({me = {id: 2}, update}) => {
   };
 };
 
-// Every invoice lookup finds an anchored trade that expires at 2100-01-01
+// Every invoice lookup finds an open invoice that expires at 2100-01-01
 const makeLnd = ({}) => {
   const canceled = [];
   const created = [];
@@ -92,7 +80,7 @@ const makeLnd = ({}) => {
         features: {},
         htlcs: [],
         is_keysend: false,
-        memo: anchor,
+        memo: 'description',
         payment_addr: Buffer.alloc(32),
         payment_request: request,
         private: false,
@@ -362,68 +350,6 @@ const tests = [
             .text('🗑', 'cancel-invoice'),
         },
         text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
-      }],
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        update: makeUpdate({
-          answer: 'new description',
-          question: join([tradeTitle, trade, '', 'What are you selling?']),
-        }),
-      }),
-    }),
-    description: 'A reply with a new trade description updates the trade',
-    expected: {
-      canceled: [tradeId],
-      created: [{memo: newAnchor, value_msat: '1000'}],
-      deleted: [{chat: 1, id: 4}, {chat: 1, id: 3}],
-      messages: [],
-      replies: [],
-    },
-  },
-  {
-    args: makeArgs({
-      ctx: makeCtx({
-        update: makeUpdate({
-          answer: 'invalid',
-          question: join([
-            tradeTitle,
-            trade,
-            '',
-            'Trade expiry date? (YYYY-MM-DD format)',
-          ]),
-        }),
-      }),
-    }),
-    description: 'A reply with an invalid trade expiry date posts a failure',
-    expected: {
-      canceled: [],
-      created: [],
-      deleted: [{chat: 1, id: 4}, {chat: 1, id: 3}],
-      messages: [{
-        options: {
-          parse_mode: 'MarkdownV2',
-          reply_markup: new InlineKeyboard()
-            .text('Set Description', 'set-trade-description')
-            .text('Expiry...', 'set-trade-expires-at')
-            .text('🗑', 'cancel-trade'),
-        },
-        text: [
-          'Trade\\-Secret: 0\\.00000001 “description” expires 1/1/2100',
-          `\`${trade}\``,
-        ],
-        user: 1,
-      }],
-      replies: [{
-        options: {
-          parse_mode: 'Markdown',
-          reply_markup: new InlineKeyboard().text('OK', 'remove-message'),
-        },
-        text: [
-          '⚠️ Failed to update trade: ExpectedValidDateToSetTradeExpiresAt.',
-        ],
       }],
     },
   },

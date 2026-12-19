@@ -2,9 +2,9 @@ const {deepEqual} = require('node:assert').strict;
 const test = require('node:test');
 
 const asyncRetry = require('async/retry');
-const {cancelHodlInvoice} = require('lightning');
-const {createInvoice} = require('lightning');
-const {getNode} = require('lightning');
+const {cancelHodlInvoice} = require('ln-service');
+const {createInvoice} = require('ln-service');
+const {getNode} = require('ln-service');
 const {setupChannel} = require('ln-docker-daemons');
 const {spawnLightningCluster} = require('ln-docker-daemons');
 

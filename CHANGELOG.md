@@ -1,5 +1,13 @@
 # Versions
 
+## Version 10.0.0
+
+### Breaking Changes
+
+- `actOnMessageReply`, `handleButtonPush`: Remove editing, moving and
+    canceling anchored open trades
+- `postCreatedTrade`: Remove method to post a created anchored open trade
+
 ## Version 9.0.1
 
 - `actOnMessageReply`, `handleButtonPush`: Cancel invoices on the node when

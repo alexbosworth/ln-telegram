@@ -1,5 +1,4 @@
 const invoiceActionType = require('./invoice_action_type');
-const tradeActionType = require('./trade_action_type');
 
 /** Determine the type of a reply action, if any
 
@@ -18,10 +17,6 @@ const tradeActionType = require('./trade_action_type');
 module.exports = ({nodes, text}) => {
   if (!!invoiceActionType({nodes, text}).type) {
     return {type: invoiceActionType({nodes, text}).type};
-  }
-
-  if (!!tradeActionType({nodes, text}).type) {
-    return {type: tradeActionType({nodes, text}).type};
   }
 
   return {};

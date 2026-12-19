@@ -18,6 +18,7 @@ const grpcDetails = ([,, res]) => !!res && !!res.err && res.err.details;
 const {isArray} = Array;
 const isKeepingQuestion = ([code]) => [409, 503].includes(code);
 const isMissing = n => /unable to locate invoice|no existing invoices/.test(n);
+const isPaidInvoice = n => !!n.is_confirmed || !!n.is_confirming;
 const {isSafeInteger} = Number;
 const maxDescriptionBytes = 639;
 const maxTokens = 1e13;
@@ -365,7 +366,7 @@ module.exports = ({api, ctx, id, nodes, request}, cbk) => {
         }
 
         const [, code] = error;
-        const isPaid = !!getInvoice.value && getInvoice.value.is_confirmed;
+        const isPaid = !!getInvoice.value && isPaidInvoice(getInvoice.value);
 
         const failure = failureMessage({is_paid_invoice: isPaid});
 
@@ -411,7 +412,7 @@ module.exports = ({api, ctx, id, nodes, request}, cbk) => {
         }
 
         // Exit early when the invoice was paid since it cannot be used again
-        if (!!getInvoice.value && getInvoice.value.is_confirmed) {
+        if (!!getInvoice.value && isPaidInvoice(getInvoice.value)) {
           return;
         }
 

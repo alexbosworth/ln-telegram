@@ -133,7 +133,16 @@ test(`Cancel invoice`, async () => {
       'Paid invoice message is removed'
     );
 
-    const settled = await getInvoice({id: paid.id, lnd: control.lnd});
+    // On LND 0.22 an invoice is settling for a moment before it is settled
+    const settled = await asyncRetry({interval, times}, async () => {
+      const invoice = await getInvoice({id: paid.id, lnd: control.lnd});
+
+      if (!invoice.is_confirmed) {
+        throw new Error('ExpectedPaidInvoiceToFinishSettling');
+      }
+
+      return invoice;
+    });
 
     deepEqual(settled.is_confirmed, true, 'Paid invoice stays paid');
   } catch (err) {

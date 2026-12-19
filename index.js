@@ -22,7 +22,6 @@ const {notifyOfForwards} = require('./post');
 const {postChainTransaction} = require('./post');
 const {postClosedMessage} = require('./post');
 const {postClosingMessage} = require('./post');
-const {postCreatedTrade} = require('./post');
 const {postNodesOffline} = require('./post');
 const {postNodesOnline} = require('./post');
 const {postOpenMessage} = require('./post');
@@ -58,7 +57,6 @@ module.exports = {
   postChainTransaction,
   postClosedMessage,
   postClosingMessage,
-  postCreatedTrade,
   postNodesOffline,
   postNodesOnline,
   postOpenMessage,

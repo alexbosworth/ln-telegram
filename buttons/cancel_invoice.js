@@ -9,6 +9,7 @@ const {failureMessage} = require('./../messages');
 const interaction = require('./../interaction');
 
 const {isArray} = Array;
+const isPaidInvoice = n => !!n.is_confirmed || !!n.is_confirming;
 const split = n => n.split('\n');
 
 /** User pressed a cancel invoice button
@@ -102,7 +103,7 @@ module.exports = ({ctx, nodes}, cbk) => {
         'invoice',
         async ({cancel, getInvoice, invoice}) =>
       {
-        const isPaid = !!getInvoice.value && getInvoice.value.is_confirmed;
+        const isPaid = !!getInvoice.value && isPaidInvoice(getInvoice.value);
 
         // Remove the message when the invoice can no longer be paid
         if (!invoice.error && (!cancel.error || isPaid)) {
