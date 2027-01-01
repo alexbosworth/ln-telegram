@@ -19,6 +19,7 @@ const title = 'Invoice: 0.00000001 “description”';
 
 const afterSends = () => new Promise(resolve => setImmediate(resolve));
 const retryMs = 1000;
+const stillOpen = '⚠️ The replacement invoice could not be canceled and can still be paid. Cancel it from its message.';
 
 // Make a move and wait for it, skipping the delays between lookup retries
 const finish = async (context, move) => {
@@ -130,6 +131,7 @@ const makeLnd = args => {
   const {recheckErr, settled, settling} = args;
 
   const calls = {canceled: [], created: 0};
+  const expiries = [];
   let lookups = 0;
   let state = !!settled ? 'SETTLED' : 'OPEN';
 
@@ -140,9 +142,11 @@ const makeLnd = args => {
 
   return {
     calls,
+    expiries,
     default: {
-      addInvoice: ({}, cbk) => {
+      addInvoice: ({expiry}, cbk) => {
         calls.created++;
+        expiries.push(expiry);
 
         if (!!addErr) {
           return cbk(addErr);
@@ -252,13 +256,13 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Node...', 'set-invoice-node')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice'),
           },
           text: [
-            'Invoice: 0\\.00000001 “description”',
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
             `\`${otherRequest}\``,
             'node2',
           ],
@@ -368,17 +372,33 @@ const tests = [
         makeOther({cancelErr: 'err'}),
       ],
     }),
-    description: 'A failure to cancel the replacement invoice is posted',
+    description: 'A replacement that cannot be canceled keeps its message',
     expected: {
       ctx: {
         answered: 1,
         deleted: 0,
-        replies: [{
-          options: actions,
-          text: [
-            '⚠️ Could not move the invoice. Try again?',
-          ],
-        }],
+        replies: [
+          {
+            options: {
+              parse_mode: 'MarkdownV2',
+              reply_markup: new InlineKeyboard()
+                .text('Set Amount', 'set-invoice-tokens')
+                .text('Node...', 'set-invoice-node')
+                .text('More...', 'more-invoice-buttons')
+                .text('🗑', 'cancel-invoice'),
+            },
+            text: [
+              'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
+              `\`${otherRequest}\``,
+              'node2',
+            ],
+          },
+          {
+            options: actions,
+            text: ['⚠️ Could not move the invoice. Try again?'],
+          },
+          {options: actions, text: [stillOpen]},
+        ],
       },
       nodes: [{canceled: [id], created: 0}, {canceled: [otherId], created: 1}],
     },
@@ -482,13 +502,13 @@ const tests = [
             options: {
               parse_mode: 'MarkdownV2',
               reply_markup: new InlineKeyboard()
-                .text('Set Memo', 'set-invoice-description')
-                .text('Amount...', 'set-invoice-tokens')
+                .text('Set Amount', 'set-invoice-tokens')
                 .text('Node...', 'set-invoice-node')
+                .text('More...', 'more-invoice-buttons')
                 .text('🗑', 'cancel-invoice'),
             },
             text: [
-              'Invoice: 0\\.00000001 “description”',
+              'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
               `\`${otherRequest}\``,
               'node2',
             ],
@@ -524,13 +544,13 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Node...', 'set-invoice-node')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice'),
           },
           text: [
-            'Invoice: 0\\.00000001 “description”',
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
             `\`${otherRequest}\``,
             'node2',
           ],
@@ -559,13 +579,13 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Node...', 'set-invoice-node')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice'),
           },
           text: [
-            'Invoice: 0\\.00000001 “description”',
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
             `\`${otherRequest}\``,
             'node2',
           ],
@@ -651,13 +671,13 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Node...', 'set-invoice-node')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice'),
           },
           text: [
-            'Invoice: 0\\.00000001 “description”',
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
             `\`${otherRequest}\``,
             'node2',
           ],
@@ -679,13 +699,13 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Node...', 'set-invoice-node')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice'),
           },
           text: [
-            'Invoice: 0\\.00000001 “description”',
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 hour',
             `\`${otherRequest}\``,
             'node2',
           ],
@@ -801,6 +821,19 @@ test('Pushes that overlap move the invoice once', async () => {
     [['⚠️ This invoice was already moved or canceled.']],
     'A later push is reported as already moved'
   );
+
+  return;
+});
+
+test('A moved invoice is valid for as long as its original', async () => {
+  const {ctx, nodes} = makeArgs({});
+
+  await moveInvoiceNode({ctx, nodes});
+
+  const [, {lnd}] = nodes;
+
+  // The original invoice was made to be valid for a day
+  deepEqual(lnd.expiries, [86400], 'Got expected expiry seconds');
 
   return;
 });

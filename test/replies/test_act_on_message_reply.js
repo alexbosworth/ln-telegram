@@ -12,6 +12,7 @@ const getInfoRes = () => JSON.parse(JSON.stringify(getInfoResponse));
 const invoiceId = Buffer.alloc(32).toString('hex');
 const invoiceTitle = 'Invoice: 0.00000001 “description”';
 const join = lines => lines.join('\n');
+const postedTitle = 'Invoice: 0\\.00000001 “description” \\- valid for 1 day';
 const rates = {eur: {value: 50000}, usd: {value: 100000}};
 
 const makeApi = ({}) => {
@@ -313,11 +314,12 @@ const tests = [
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },
@@ -345,11 +347,45 @@ const tests = [
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+        text: [postedTitle, `\`${request}\``],
+      }],
+    },
+  },
+  {
+    args: makeArgs({
+      ctx: makeCtx({
+        update: makeUpdate({
+          answer: '30d',
+          question: join([
+            invoiceTitle,
+            request,
+            '',
+            'How long should this invoice be valid for?',
+          ]),
+        }),
+      }),
+    }),
+    description: 'A reply with a new invoice expiry updates the invoice',
+    expected: {
+      canceled: [invoiceId],
+      created: [{memo: 'description', value_msat: '1000'}],
+      deleted: [{chat: 1, id: 4}, {chat: 1, id: 3}],
+      messages: [],
+      replies: [{
+        options: {
+          parse_mode: 'MarkdownV2',
+          reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
+            .text('Set Memo', 'set-invoice-description')
+            .text('Set Expiry', 'set-invoice-expiry')
+            .text('🗑', 'cancel-invoice'),
+        },
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },

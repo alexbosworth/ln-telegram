@@ -6,7 +6,9 @@ const cancelInvoice = require('./cancel_invoice');
 const {checkAccess} = require('./../authentication');
 const moveInvoiceNode = require('./move_invoice_node');
 const removeMessage = require('./remove_message');
+const setInvoiceButtons = require('./set_invoice_buttons');
 const setInvoiceDescription = require('./set_invoice_description');
+const setInvoiceExpiry = require('./set_invoice_expiry');
 const setInvoiceNode = require('./set_invoice_node');
 const setInvoiceTokens = require('./set_invoice_tokens');
 const terminateBot = require('./terminate_bot');
@@ -89,6 +91,14 @@ module.exports = ({bot, ctx, id, nodes}, cbk) => {
         case callbackCommands.cancelInvoice:
           return cancelInvoice({ctx, nodes}, cbk);
 
+        // Pressed to show fewer buttons on an invoice
+        case callbackCommands.lessInvoiceButtons:
+          return setInvoiceButtons({ctx, nodes}, cbk);
+
+        // Pressed to show more buttons on an invoice
+        case callbackCommands.moreInvoiceButtons:
+          return setInvoiceButtons({ctx, nodes, is_more: true}, cbk);
+
         // Pressed to move an invoice to a specific saved node
         case callbackCommands.moveInvoiceNode:
           return moveInvoiceNode({ctx, nodes}, cbk);
@@ -100,6 +110,10 @@ module.exports = ({bot, ctx, id, nodes}, cbk) => {
         // Pressed to set a created invoice description
         case callbackCommands.setInvoiceDescription:
           return setInvoiceDescription({ctx, nodes}, cbk);
+
+        // Pressed to set how long an invoice is valid for
+        case callbackCommands.setInvoiceExpiry:
+          return setInvoiceExpiry({ctx, nodes}, cbk);
 
         // Pressed to set the node of an invoice
         case callbackCommands.setInvoiceNode:

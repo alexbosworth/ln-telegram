@@ -9,6 +9,7 @@ const {zeroRequest} = require('./../fixtures/encoded');
 
 const key = Buffer.alloc(33, 2).toString('hex');
 const otherKey = Buffer.alloc(33, 3).toString('hex');
+const postedTitle = 'Invoice: 0\\.00000001 “description” \\- valid for 1 day';
 
 const makeCtx = ({deleteErr, err, from, match}) => {
   const replies = [];
@@ -42,8 +43,8 @@ const makeLnd = ({}) => {
   return {
     invoices,
     default: {
-      addInvoice: ({memo, value_msat}, cbk) => {
-        invoices.push({memo, value_msat});
+      addInvoice: ({expiry, memo, value_msat}, cbk) => {
+        invoices.push({expiry, memo, value_msat});
 
         return cbk(null, {
           payment_addr: Buffer.alloc(32),
@@ -122,16 +123,19 @@ const tests = [
     args: makeArgs({}),
     description: 'An invoice is created for an amount and description',
     expected: {
-      invoices: [[{memo: 'description', value_msat: '1000'}]],
+      invoices: [[
+        {expiry: 10800, memo: 'description', value_msat: '1000'},
+      ]],
       replies: [{
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },
@@ -139,16 +143,40 @@ const tests = [
     args: makeArgs({ctx: makeCtx({})}),
     description: 'An invoice is created without an amount or description',
     expected: {
-      invoices: [[{memo: '', value_msat: '0'}]],
+      invoices: [[{expiry: 10800, memo: '', value_msat: '0'}]],
       replies: [{
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000000 ', `\`${zeroRequest}\``],
+        text: [
+          'Invoice: 0\\.00000000 \\- valid for 1 day',
+          `\`${zeroRequest}\``,
+        ],
+      }],
+    },
+  },
+  {
+    args: makeArgs({ctx: makeCtx({match: '100 Repair unit 12H'})}),
+    description: 'A description can end in a time and is valid three hours',
+    expected: {
+      invoices: [[
+        {expiry: 10800, memo: 'Repair unit 12H', value_msat: '100000'},
+      ]],
+      replies: [{
+        options: {
+          parse_mode: 'MarkdownV2',
+          reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
+            .text('Set Memo', 'set-invoice-description')
+            .text('Set Expiry', 'set-invoice-expiry')
+            .text('🗑', 'cancel-invoice'),
+        },
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },
@@ -161,18 +189,21 @@ const tests = [
     }),
     description: 'An invoice is created on the first node',
     expected: {
-      invoices: [[{memo: 'description', value_msat: '1000'}], []],
+      invoices: [
+        [{expiry: 10800, memo: 'description', value_msat: '1000'}],
+        [],
+      ],
       replies: [{
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
-            .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Node...', 'set-invoice-node')
+            .text('More...', 'more-invoice-buttons')
             .text('🗑', 'cancel-invoice'),
         },
         text: [
-          'Invoice: 0\\.00000001 “description”',
+          postedTitle,
           `\`${request}\``,
           'node1',
         ],
@@ -185,16 +216,19 @@ const tests = [
     }),
     description: 'An error removing the command message is ignored',
     expected: {
-      invoices: [[{memo: 'description', value_msat: '1000'}]],
+      invoices: [[
+        {expiry: 10800, memo: 'description', value_msat: '1000'},
+      ]],
       replies: [{
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },
@@ -230,17 +264,20 @@ const tests = [
     args: makeArgs({ctx: makeCtx({err: 'err', match: '1 description'})}),
     description: 'A failure to post the created invoice is reported',
     expected: {
-      invoices: [[{memo: 'description', value_msat: '1000'}]],
+      invoices: [[
+        {expiry: 10800, memo: 'description', value_msat: '1000'},
+      ]],
       replies: [
         {
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Expiry', 'set-invoice-expiry')
               .text('🗑', 'cancel-invoice'),
           },
-          text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+          text: [postedTitle, `\`${request}\``],
         },
         {
           options: {

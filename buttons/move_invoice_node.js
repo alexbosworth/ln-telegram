@@ -14,7 +14,7 @@ const {failureMessage} = require('./../messages');
 const interaction = require('./../interaction');
 
 const createFailed = msg => `⚠️ *Failed to create invoice: ${msg}*`;
-const expiry = () => new Date(Date.now() + 1000 * 60 * 60 * 3).toISOString();
+const expiry = ms => new Date(Date.now() + ms).toISOString();
 const grpcDetails = ([,, res]) => !!res && !!res.err && res.err.details;
 const {isArray} = Array;
 const isBusy = ([code]) => code === 409;
@@ -22,10 +22,13 @@ const isGone = ([code]) => code === 410;
 const isMissing = n => /unable to locate invoice|no existing invoices/.test(n);
 const isPaidInvoice = n => !!n.is_confirmed || !!n.is_confirming;
 const lookups = {interval: 1000, times: 3};
+const maxValidMs = 1000 * 60 * 60 * 24 * 365;
+const {min} = Math;
 const moving = new Set();
 const paidCode = 'InvoiceWasAlreadyPaid';
 const partialNodeId = (command, data) => data.slice(command.length);
 const split = n => n.split('\n');
+const validMs = n => Date.parse(n.expires_at) - Date.parse(n.created_at);
 
 /** User pressed button to move invoice to a different node
 
@@ -135,6 +138,7 @@ module.exports = ({ctx, nodes}, cbk) => {
             lnd: original.lnd,
             move_lnd: node.lnd,
             tokens: details.tokens,
+            valid_ms: validMs(details),
           });
         });
       })],
@@ -151,9 +155,11 @@ module.exports = ({ctx, nodes}, cbk) => {
           return cbk();
         }
 
+        // The replacement can be paid for as long as the original could
+        // when it was created, which LND allows to be at most a year
         return createInvoice({
           description: details.value.description,
-          expires_at: expiry(),
+          expires_at: expiry(min(details.value.valid_ms, maxValidMs)),
           is_including_private_channels: true,
           lnd: details.value.move_lnd,
           tokens: details.value.tokens,
@@ -256,7 +262,8 @@ module.exports = ({ctx, nodes}, cbk) => {
 
       // Cancel the replacement when the original invoice is still in place.
       // If this cancel fails the replacement stays payable on its node until
-      // it expires, with no message in the chat for it
+      // it expires. A replacement that was posted may have been copied, so
+      // its message is then kept to cancel it from, with a warning
       undo: [
         'create',
         'details',
@@ -285,7 +292,8 @@ module.exports = ({ctx, nodes}, cbk) => {
         'create',
         'outcome',
         'post',
-        async ({create, outcome, post}) =>
+        'undo',
+        async ({create, outcome, post, undo}) =>
       {
         // Exit early when there is no posted replacement
         if (!create.value || !!post.error) {
@@ -294,6 +302,11 @@ module.exports = ({ctx, nodes}, cbk) => {
 
         // Exit early to keep the replacement when the original may be gone
         if (!!outcome.is_moved || !!outcome.is_unconfirmed) {
+          return;
+        }
+
+        // Exit early to keep the message of a replacement that is still open
+        if (!!undo.error) {
           return;
         }
 
@@ -410,6 +423,21 @@ module.exports = ({ctx, nodes}, cbk) => {
         }
 
         return await ctx.reply(text, failureMessage({}).actions);
+      }],
+
+      // Warn that a replacement that was posted is still open
+      warn: ['post', 'postFailure', 'undo', async ({post, undo}) => {
+        // Exit early when no replacement was left open after it was posted
+        if (!post.value || !undo.error) {
+          return;
+        }
+
+        return await attemptSend({
+          send: () => ctx.reply(
+            interaction.invoice_replacement_open,
+            failureMessage({}).actions
+          ),
+        });
       }],
     },
     (err, res) => {

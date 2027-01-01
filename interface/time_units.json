@@ -1,0 +1,6 @@
+[
+  {"ms": 604800000, "named": "week"},
+  {"ms": 86400000, "named": "day"},
+  {"ms": 3600000, "named": "hour"},
+  {"ms": 60000, "named": "minute"}
+]

@@ -144,3 +144,18 @@ tests.forEach(({args, description, error, expected}) => {
     return;
   });
 });
+
+test('An invoice message stays when its question is refused', async () => {
+  const args = makeArgs({});
+
+  // Telegram refuses the question
+  args.ctx.reply = async () => {
+    throw new Error('Refused');
+  };
+
+  await rejects(method(args), new Error('Refused'), 'Refused');
+
+  deepEqual(args.ctx.calls.deleted, 0, 'The invoice message is not removed');
+
+  return;
+});

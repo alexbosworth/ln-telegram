@@ -8,6 +8,7 @@ const {request} = require('./../fixtures/encoded');
 
 const key = Buffer.alloc(33, 2).toString('hex');
 const otherKey = Buffer.alloc(33, 3).toString('hex');
+const postedTitle = 'Invoice: 0\\.00000001 “description” \\- valid for 1 day';
 
 const makeCtx = ({err}) => {
   const replies = [];
@@ -27,9 +28,14 @@ const makeCtx = ({err}) => {
 };
 
 const makeLnd = ({err}) => {
+  const expiries = [];
+
   return {
+    expiries,
     default: {
-      addInvoice: ({}, cbk) => {
+      addInvoice: ({expiry}, cbk) => {
+        expiries.push(expiry);
+
         if (!!err) {
           return cbk(err);
         }
@@ -106,11 +112,12 @@ const tests = [
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Expiry', 'set-invoice-expiry')
             .text('🗑', 'cancel-invoice'),
         },
-        text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+        text: [postedTitle, `\`${request}\``],
       }],
     },
   },
@@ -127,13 +134,13 @@ const tests = [
         options: {
           parse_mode: 'MarkdownV2',
           reply_markup: new InlineKeyboard()
-            .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Amount', 'set-invoice-tokens')
             .text('Node...', 'set-invoice-node')
+            .text('More...', 'more-invoice-buttons')
             .text('🗑', 'cancel-invoice'),
         },
         text: [
-          'Invoice: 0\\.00000001 “description”',
+          postedTitle,
           `\`${request}\``,
           'node1',
         ],
@@ -182,6 +189,36 @@ tests.forEach(({args, description, error, expected}) => {
 
       deepEqual(args.ctx.replies, expected.replies, 'Got expected replies');
     }
+
+    return;
+  });
+});
+
+const validTests = [
+  {
+    args: makeArgs({}),
+    description: 'An invoice is valid for three hours',
+    expected: [10800],
+  },
+  {
+    args: makeArgs({valid_ms: 1000 * 60 * 60 * 24 * 30}),
+    description: 'An invoice is valid for as long as it is asked to be',
+    expected: [2592000],
+  },
+  {
+    args: makeArgs({valid_ms: 1000 * 60 * 60 * 24 * 730}),
+    description: 'An invoice is valid for a year at most',
+    expected: [31536000],
+  },
+];
+
+validTests.forEach(({args, description, expected}) => {
+  return test(description, async () => {
+    await postCreatedInvoice(args);
+
+    const [{lnd}] = args.nodes;
+
+    deepEqual(lnd.expiries, expected, 'Got expected expiry seconds');
 
     return;
   });

@@ -157,14 +157,74 @@ const tests = [
           options: {
             parse_mode: 'MarkdownV2',
             reply_markup: new InlineKeyboard()
+              .text('Set Amount', 'set-invoice-tokens')
               .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Expiry', 'set-invoice-expiry')
               .text('🗑', 'cancel-invoice'),
           },
-          text: ['Invoice: 0\\.00000001 “description”', `\`${request}\``],
+          text: [
+            'Invoice: 0\\.00000001 “description” \\- valid for 1 day',
+            `\`${request}\``,
+          ],
         }],
       },
       lnd: {canceled: 1, created: 1},
+    },
+  },
+  {
+    args: makeArgs({
+      ctx: makeCtx({
+        data: 'more-invoice-buttons',
+        text: `${invoiceTitle}\n${request}`,
+      }),
+    }),
+    description: 'Pushing more on an invoice with one node shows every button',
+    expected: {
+      ctx: {
+        answered: 1,
+        deleted: 0,
+        edits: [{
+          options: {
+            entities: [],
+            reply_markup: new InlineKeyboard()
+              .text('Set Amount', 'set-invoice-tokens')
+              .text('Set Memo', 'set-invoice-description')
+              .text('Set Expiry', 'set-invoice-expiry')
+              .text('🗑', 'cancel-invoice'),
+          },
+          text: [invoiceTitle, request],
+        }],
+        replies: [],
+      },
+      lnd: {canceled: 0, created: 0},
+    },
+  },
+  {
+    args: makeArgs({
+      ctx: makeCtx({
+        data: 'less-invoice-buttons',
+        text: `${invoiceTitle}\n${request}`,
+      }),
+    }),
+    description: 'Pushing less on an invoice with one node shows every button',
+    expected: {
+      ctx: {
+        answered: 1,
+        deleted: 0,
+        edits: [{
+          options: {
+            entities: [],
+            reply_markup: new InlineKeyboard()
+              .text('Set Amount', 'set-invoice-tokens')
+              .text('Set Memo', 'set-invoice-description')
+              .text('Set Expiry', 'set-invoice-expiry')
+              .text('🗑', 'cancel-invoice'),
+          },
+          text: [invoiceTitle, request],
+        }],
+        replies: [],
+      },
+      lnd: {canceled: 0, created: 0},
     },
   },
   {
@@ -223,19 +283,51 @@ const tests = [
           options: {
             entities: [],
             reply_markup: new InlineKeyboard()
-              .text('Set Memo', 'set-invoice-description')
-              .text('Amount...', 'set-invoice-tokens')
+              .text('Set Amount', 'set-invoice-tokens')
+              .text('Node...', 'less-invoice-buttons')
+              .text('More...', 'more-invoice-buttons')
               .text('🗑', 'cancel-invoice')
               .row()
               .text(
                 'Node: node1',
                 'switch-invoice-to-031b84c5567b126440995d3ed5aaba0565d71e18346048'
-              )
-              .row(),
+              ),
           },
           text: [invoiceTitle, request],
         }],
         replies: [],
+      },
+      lnd: {canceled: 0, created: 0},
+    },
+  },
+  {
+    args: makeArgs({
+      ctx: makeCtx({
+        data: 'set-invoice-expiry',
+        text: `${invoiceTitle}\n${request}`,
+      }),
+    }),
+    description: 'Pushing expiry on an invoice asks how long it is valid for',
+    expected: {
+      ctx: {
+        answered: 1,
+        deleted: 1,
+        edits: [],
+        replies: [{
+          options: {
+            parse_mode: 'MarkdownV2',
+            reply_markup: {
+              force_reply: true,
+              input_field_placeholder: 'Enter hours, days or weeks, like 30d...',
+            },
+          },
+          text: [
+            'Invoice: 0\\.00000001 “description”',
+            `\`${request}\``,
+            '',
+            '_How long should this invoice be valid for?_',
+          ],
+        }],
       },
       lnd: {canceled: 0, created: 0},
     },

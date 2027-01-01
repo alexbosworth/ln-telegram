@@ -57,6 +57,9 @@ module.exports = ({nodes, text}) => {
   case editQuestions.editInvoiceDescription:
     return {type: callbackCommands.setInvoiceDescription};
 
+  case editQuestions.editInvoiceExpiry:
+    return {type: callbackCommands.setInvoiceExpiry};
+
   case editQuestions.editInvoiceTokens:
     return {type: callbackCommands.setInvoiceTokens};
 

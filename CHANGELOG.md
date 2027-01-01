@@ -1,5 +1,14 @@
 # Versions
 
+## Version 10.1.0
+
+- `actOnMessageReply`, `handleButtonPush`: Add a `Set Expiry` button to
+    created invoices to set how long an invoice is valid for, up to a year
+- `actOnMessageReply`, `handleButtonPush`, `handleInvoiceCommand`: Show how
+    long a created invoice is valid for
+- `handleButtonPush`: Add a `More...` button to created invoices that have
+    more than four buttons, which shows `Set Memo` and `Set Expiry`
+
 ## Version 10.0.0
 
 ### Breaking Changes

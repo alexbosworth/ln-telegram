@@ -1,8 +1,11 @@
 {
   "invoiceMessageCancelButtonLabel": "🗑",
   "invoiceMessageDescriptionButtonLabel": "Set Memo",
+  "invoiceMessageExpiryButtonLabel": "Set Expiry",
+  "invoiceMessageLessButtonLabel": "Less",
+  "invoiceMessageMoreButtonLabel": "More...",
   "invoiceMessageNodeButtonLabel": "Node...",
-  "invoiceMessageSetTokensButtonLabel": "Amount...",
+  "invoiceMessageSetTokensButtonLabel": "Set Amount",
   "stopBotCancelButtonLabel": "Confirm, Stop Bot",
   "stopBotConfirmButtonLabel": "Cancel"
 }

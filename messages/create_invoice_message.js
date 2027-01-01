@@ -1,24 +1,19 @@
-const {InlineKeyboard} = require('grammy');
 const {parsePaymentRequest} = require('ln-service');
 
-const {callbackCommands} = require('./../interface');
+const {formatDuration} = require('./../interface');
 const {formatTokens} = require('./../interface');
-const {labels} = require('./../interface');
+const invoiceButtons = require('./invoice_buttons');
 const {preventLinks} = require('./../interface');
 const {titles} = require('./../interface');
 
-const {cancelInvoice} = callbackCommands;
 const escape = text => text.replace(/[_*[\]()~`>#+\-=|{}.!\\]/g, '\\\$&');
-const {invoiceMessageCancelButtonLabel} = labels;
-const {invoiceMessageDescriptionButtonLabel} = labels;
-const {invoiceMessageNodeButtonLabel} = labels;
-const {invoiceMessageSetTokensButtonLabel} = labels;
 const join = arr => arr.filter(n => !!n).join('\n');
+const joinWords = arr => arr.filter(n => !!n).join(' ');
 const mode = 'MarkdownV2';
 const noLinks = text => preventLinks({text}).text;
-const {setInvoiceDescription} = callbackCommands;
-const {setInvoiceNode} = callbackCommands;
-const {setInvoiceTokens} = callbackCommands;
+const oneLine = text => text.replace(/[^\S ]+/g, ' ');
+const validFor = n => `- valid for ${n}`;
+const validMs = n => Date.parse(n.expires_at) - Date.parse(n.created_at);
 
 /** Create an invoice message
 
@@ -35,26 +30,25 @@ const {setInvoiceTokens} = callbackCommands;
   }
 */
 module.exports = ({from, request}) => {
-  const markup = new InlineKeyboard();
+  // An invoice that shows its node is one of several it can be moved between
+  const {markup} = invoiceButtons({is_movable: !!from});
 
-  const {description, tokens} = parsePaymentRequest({request});
+  const details = parsePaymentRequest({request});
 
-  markup.text(invoiceMessageDescriptionButtonLabel, setInvoiceDescription);
-  markup.text(invoiceMessageSetTokensButtonLabel, setInvoiceTokens);
+  const {description, tokens} = details;
 
-  if (!!from) {
-    markup.text(invoiceMessageNodeButtonLabel, setInvoiceNode);
-  }
-
-  markup.text(invoiceMessageCancelButtonLabel, cancelInvoice);
-
-  const memo = !description ? '' : `“${description}”`;
+  // The payment request is read back from the second line of the message, so
+  // a description must not add lines to the message
+  const memo = !description ? '' : `“${oneLine(description)}”`;
 
   const title = escape(titles.createdInvoicePrefix);
   const amount = escape(formatTokens({tokens}).display);
 
+  // How long the invoice is valid for, from when it was created
+  const valid = formatDuration({ms: validMs(details)}).display;
+
   const text = join([
-    `${title}${amount} ${escape(memo)}`,
+    joinWords([`${title}${amount}`, escape(memo), escape(validFor(valid))]),
     `\`${escape(request)}\``,
     `${escape(noLinks(from || ''))}`,
   ]);

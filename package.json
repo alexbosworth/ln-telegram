@@ -14,10 +14,10 @@
   "dependencies": {
     "@alexbosworth/fiat": "4.1.0",
     "async": "3.2.6",
-    "asyncjs-util": "1.2.14",
+    "asyncjs-util": "2.0.0",
     "bolt07": "2.0.0",
-    "goldengate": "19.0.0",
-    "grammy": "1.48.0",
+    "goldengate": "19.1.0",
+    "grammy": "1.48.1",
     "ln-accounting": "11.0.2",
     "ln-service": "63.0.1",
     "ln-sync": "10.0.0",
@@ -57,8 +57,8 @@
     "url": "git+https://github.com/alexbosworth/ln-telegram.git"
   },
   "scripts": {
-    "integration-tests": "node test/integration",
+    "integration-tests": "LN_DOCKER_DAEMONS_CLUSTERS='[{\"size\":1},{\"size\":2},{\"capacity\":1000000,\"size\":2}]' LN_DOCKER_DAEMONS_LOWSCRYPT=1 node node_modules/ln-docker-daemons/cluster/run_tests.js --concurrency=3 \"test/integration/*.js\"",
     "test": "node --experimental-test-coverage --experimental-test-isolation=none --test test/buttons/*.js test/commands/*.js test/interface/*.js test/messages/*.js test/post/*.js test/replies/*.js"
   },
-  "version": "10.0.0"
+  "version": "10.1.0"
 }

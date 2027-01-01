@@ -84,6 +84,7 @@ module.exports = ({api, ctx, id, nodes, request}, cbk) => {
 
         switch (type) {
         case callbackCommands.setInvoiceDescription:
+        case callbackCommands.setInvoiceExpiry:
         case callbackCommands.setInvoiceTokens:
           return updateInvoiceFromReply({api, ctx, id, nodes, request}, cbk);
 

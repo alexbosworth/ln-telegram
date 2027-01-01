@@ -4,6 +4,7 @@
   "bot_is_connected": "🤖 *Bot is online.* /help for commands",
   "cancel_invoice_failed": "⚠️ Could not cancel the invoice. Try again?",
   "cancel_invoice_missing_node": "⚠️ The node that made this invoice is not connected, so it cannot be canceled.",
+  "invoice_replacement_open": "⚠️ The replacement invoice could not be canceled and can still be paid. Cancel it from its message.",
   "mempool_report": "⏹ **mempool.space reports:**",
   "move_invoice_failed": "⚠️ Could not move the invoice. Try again?",
   "move_invoice_missing_from_node": "⚠️ The node that made this invoice is not connected, so it cannot be moved.",
@@ -17,5 +18,9 @@
   "requesting_mempool": "🤖 Generating mempool report...",
   "requesting_mempool_failed": "🤖 Getting mempool from mempool.space failed ☹️",
   "select_node_for_payment": "Node to pay with?",
-  "start_message": "🤖 *Bot started, run /connect to authorize.*"
+  "set_invoice_expiry_too_long": "⚠️ An invoice can be valid for at most a year, so this invoice was not changed.",
+  "set_invoice_expiry_unknown": "⚠️ Expiry not understood, so this invoice was not changed. Try hours, days or weeks, like 12h, 30d or 2w.",
+  "start_message": "🤖 *Bot started, run /connect to authorize.*",
+  "update_invoice_failed": "⚠️ Could not update the invoice, so it was not changed. Try again?",
+  "update_invoice_unconfirmed": "⚠️ Share the new invoice. The original may still be payable: cancel it from its message."
 }

@@ -7,9 +7,12 @@ const {returnResult} = require('asyncjs-util');
 const {createInvoiceMessage} = require('./../messages');
 
 const createFailedMessage = msg => `⚠️ *Failed to create invoice: ${msg}*`
-const expiry = () => new Date(Date.now() + 1000 * 60 * 60 * 3).toISOString();
+const defaultValidMs = 1000 * 60 * 60 * 3;
+const expiry = ms => new Date(Date.now() + ms).toISOString();
 const {isArray} = Array;
 const makeKeyboard = () => new InlineKeyboard();
+const maxValidMs = 1000 * 60 * 60 * 24 * 365;
+const {min} = Math;
 const parseMode = 'Markdown';
 const removeMessageKeyboard = kb => kb.text('OK', 'remove-message');
 
@@ -24,24 +27,25 @@ const removeMessageKeyboard = kb => kb.text('OK', 'remove-message');
       public_key: <Node Identity Public Key Hex String>
     }]
     [tokens]: <Invoice Tokens Number>
+    [valid_ms]: <Invoice Valid For Milliseconds Number>
   }
 
   @returns via cbk or Promise
 */
-module.exports = ({ctx, description, destination, nodes, tokens}, cbk) => {
+module.exports = (args, cbk) => {
   return new Promise((resolve, reject) => {
     return asyncAuto({
       // Check arguments
       validate: cbk => {
-        if (!ctx) {
+        if (!args.ctx) {
           return cbk([400, 'ExpectedTelegramContextToPostCreatedInvoice']);
         }
 
-        if (!destination) {
+        if (!args.destination) {
           return cbk([400, 'ExpectedInvoiceDestinationToPostCreatedInvoice']);
         }
 
-        if (!isArray(nodes)) {
+        if (!isArray(args.nodes)) {
           return cbk([400, 'ExpectedArrayOfNodesToPostCreatedInvoice']);
         }
 
@@ -50,19 +54,22 @@ module.exports = ({ctx, description, destination, nodes, tokens}, cbk) => {
 
       // Find the node associated with creating this invoice
       node: ['validate', ({}, cbk) => {
-        const node = nodes.find(n => n.public_key === destination);
+        const node = args.nodes.find(n => n.public_key === args.destination);
 
         return cbk(null, node);
       }],
 
       // Create the new invoice
       create: ['node', asyncReflect(({node}, cbk) => {
+        // Invoices last three hours by default, LND allows at most a year
+        const validMs = min(args.valid_ms || defaultValidMs, maxValidMs);
+
         return createInvoice({
-          description,
-          tokens,
-          expires_at: expiry(),
+          description: args.description,
+          expires_at: expiry(validMs),
           is_including_private_channels: true,
           lnd: node.lnd,
+          tokens: args.tokens,
         },
         cbk);
       })],
@@ -77,7 +84,7 @@ module.exports = ({ctx, description, destination, nodes, tokens}, cbk) => {
         const [, message] = create.error;
 
         try {
-          return await ctx.reply(createFailedMessage(message), {
+          return await args.ctx.reply(createFailedMessage(message), {
             parse_mode: parseMode,
             reply_markup: removeMessageKeyboard(makeKeyboard()),
           });
@@ -94,7 +101,7 @@ module.exports = ({ctx, description, destination, nodes, tokens}, cbk) => {
           return;
         }
 
-        const [, other] = nodes;
+        const [, other] = args.nodes;
 
         // Make the invoice message text
         const message = createInvoiceMessage({
@@ -103,7 +110,7 @@ module.exports = ({ctx, description, destination, nodes, tokens}, cbk) => {
         });
 
         // Post the new invoice as a message
-        return await ctx.reply(message.text, {
+        return await args.ctx.reply(message.text, {
           parse_mode: message.mode,
           reply_markup: message.markup,
         });

@@ -60,8 +60,9 @@ const tests = [
         options: {
           entities,
           reply_markup: new InlineKeyboard()
-            .text('Set Memo', 'set-invoice-description')
-            .text('Amount...', 'set-invoice-tokens')
+            .text('Set Amount', 'set-invoice-tokens')
+            .text('Node...', 'less-invoice-buttons')
+            .text('More...', 'more-invoice-buttons')
             .text('🗑', 'cancel-invoice')
             .row()
             .text(
@@ -72,8 +73,7 @@ const tests = [
             .text(
               'Node: node2',
               'switch-invoice-to-0303030303030303030303030303030303030303030303'
-            )
-            .row(),
+            ),
         },
         text: [title, request],
       }],

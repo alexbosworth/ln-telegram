@@ -28,6 +28,18 @@ const tests = [
   },
   {
     args: makeArgs({
+      text: join([
+        title,
+        request,
+        '',
+        'How long should this invoice be valid for?',
+      ]),
+    }),
+    description: 'A reply to the invoice expiry question is mapped',
+    expected: {type: 'set-invoice-expiry'},
+  },
+  {
+    args: makeArgs({
       text: join([title, request, '', 'How much should this invoice be for?']),
     }),
     description: 'A reply to the invoice amount question is mapped',

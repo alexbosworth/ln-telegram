@@ -1,8 +1,11 @@
 {
   "cancelInvoice": "cancel-invoice",
+  "lessInvoiceButtons": "less-invoice-buttons",
+  "moreInvoiceButtons": "more-invoice-buttons",
   "moveInvoiceNode": "switch-invoice-to-",
   "removeMessage": "remove-message",
   "setInvoiceDescription": "set-invoice-description",
+  "setInvoiceExpiry": "set-invoice-expiry",
   "setInvoiceNode": "set-invoice-node",
   "setInvoiceTokens": "set-invoice-tokens",
   "terminateBot": "terminate-bot"

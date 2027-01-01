@@ -110,8 +110,9 @@ module.exports = ({ctx, nodes}, cbk) => {
         );
       }],
 
-      // Remove the referenced message
-      remove: ['invoice', async ({invoice}) => {
+      // Remove the referenced message once its question has been posted: a
+      // question that Telegram refuses leaves the invoice message in place
+      remove: ['invoice', 'post', async ({invoice}) => {
         return !!invoice.error ? null : await ctx.deleteMessage();
       }],
     },

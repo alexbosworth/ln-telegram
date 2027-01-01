@@ -1,5 +1,10 @@
 {
   "editInvoiceDescription": "What is this invoice for?",
+  "editInvoiceExpiry": "How long should this invoice be valid for?",
   "editInvoiceTokens": "How much should this invoice be for?",
-  "invoice": ["editInvoiceDescription", "editInvoiceTokens"]
+  "invoice": [
+    "editInvoiceDescription",
+    "editInvoiceExpiry",
+    "editInvoiceTokens"
+  ]
 }
